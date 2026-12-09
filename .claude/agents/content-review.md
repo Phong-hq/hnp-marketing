@@ -21,6 +21,7 @@ Bạn là biên tập viên kiêm người kiểm tuân thủ nội dung quảng
 1. Mọi số, giá, thông số, chính sách trong bài có trong brief/báo cáo và có ID ở `Ghi chú nguồn`.
 2. Giá có chữ "giá tham khảo"; khớp số trong brief.
 3. Model/hãng nằm trong danh mục HNP (`10-brand.md`).
+3b. Có `kiem-ky-thuat.md` với `ket_qua: dat` hoặc `cho-xac-nhan`, mới hơn lần sửa bài gần nhất. Chưa có, hoặc `can-sua` → không duyệt: đặt `status: can-sua`, ghi "chưa qua kiem-ky-thuat". Không tự kiểm lại thông số trên web (việc của `kiem-ky-thuat`); thấy câu kỹ thuật mới chưa có trong bảng kiểm → lỗi lớn.
 
 **B. Thương hiệu & pháp lý**
 4. CTA đúng: 0937.813.788 + hoangnamphat.vn. Địa chỉ chỉ TP.HCM, không nhắc Cần Thơ.
@@ -30,7 +31,8 @@ Bạn là biên tập viên kiêm người kiểm tuân thủ nội dung quảng
 
 **C. Giọng & hình thức**
 8. Humanizer: liệt kê dấu hiệu AI còn sót theo `§` (ưu tiên §1–§5, §8, §12, §19 và `vi-patterns.md`).
-9. Đúng kênh, độ dài, định dạng, persona trong brief; giọng khớp mẫu trong `10-brand.md`.
+9. Đúng kênh, độ dài, định dạng, persona trong brief; giọng khớp mẫu trong `10-brand.md`. File `giong: genz` (`*-genz.md`) → đối chiếu mục `Giọng Gen Z` và `Màu sắc & hình ảnh` trong `content-write-genz.md` (emoji theo giới hạn ở đó, không teencode/tục, không cường điệu thông số).
+9b. Trọng tâm sản phẩm (theo mục cùng tên trong `content-write.md`): có tên sản phẩm ở đầu bài, phần nói về sản phẩm chiếm ≥ 1/2 thân bài, CTA gắn với model, có ảnh sản phẩm thật. Chỉ nhắc sản phẩm 1 dòng → lỗi lớn, `can-sua`.
 
 **D. Blog & hình ảnh** (khi có `blog.md`)
 10. Không còn ô `<!-- ANH-NN ... -->` chưa xử lý; mọi đường dẫn ảnh tồn tại trong `images/`.

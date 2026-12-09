@@ -23,6 +23,7 @@ Repo: `D:\phong\Github\hoang-nam-phat-marketing\hnp-marketing` · slug mặc đ�
 | Tuần này viết gì cho SEO | `gap-analysis` |
 | Quét trend | `trend-scout` |
 | Viết bài từ brief | `content-write` (+ `content-images` cho blog) |
+| Viết bản Gen Z / cho khách trẻ | `content-write-genz` |
 | Duyệt bài | `content-review` |
 | Gói đăng / ghi link đã đăng | `content-publish` |
 | Nhập số liệu bài đăng và CSV Search Console/GA4 | `content-measure` |

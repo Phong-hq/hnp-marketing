@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Văn phòng HNP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE: a calm operations floor — you glance at it and know who is busy, who is waiting on you.
+   IDEA: an architect's floor plan of a real office; each agent sits at a desk, its monitor shows its state.
+   PICTURE: the plan itself — walled rooms per department, desks with people seen from behind, glowing screens.
+   COLOUR and TYPE: cool concrete floor, slate walls, department carpets in muted tints; status lights blue/yellow/green/red. Be Vietnam Pro.
+   LAYOUT: header with live counts, plan left, live log right (stacked under 1100px). */
+:root{color-scheme:light dark;
+--bg:light-dark(#eceeec,#12171b);--floor:light-dark(#f6f7f5,#1a2026);--wall:light-dark(#26323c,#8a9aa6);
+--ink:light-dark(#16202a,#e7edf1);--mut:light-dark(#5b6872,#9aa8b2);--line:light-dark(#d5dad8,#2b343c);
+--card:light-dark(#ffffff,#1f262d);--desk:light-dark(#b98a5a,#7a5a3c);--mon:light-dark(#2a2f35,#0c0f12);
+--lam:#2f7de1;--cho:#e3a400;--xong:#2e9e5b;--loi:#d64545;--ranh:light-dark(#aab4bb,#4a555e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{padding-bottom:12px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{color:var(--mut);margin:6px 0 0}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--ranh)}
+.live.on i{background:var(--xong);box-shadow:0 0 0 4px color-mix(in srgb,var(--xong) 25%,transparent)}
+.live.off i{background:var(--loi)}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:112px}
+.stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.cho b{color:var(--cho)}.stat.lam b{color:var(--lam)}.stat.loi b{color:var(--loi)}.stat.xong b{color:var(--xong)}
+.run{margin:0 max(4vw,16px);padding:10px 16px;border-radius:12px;background:color-mix(in srgb,var(--lam) 12%,var(--card));border:1px solid color-mix(in srgb,var(--lam) 35%,var(--line));font-size:15px}
+.run[hidden]{display:none}
+.wrap{display:grid;gap:24px;padding:20px max(4vw,16px) 40px}
+@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 400px;align-items:start}aside{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}}
+.plan{background:var(--floor);border:8px solid var(--wall);border-radius:6px;padding:18px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px}
+.room{position:relative;background:var(--carpet);border:5px solid var(--wall);padding:34px 10px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;align-content:start}
+.room::after{content:"";position:absolute;bottom:-5px;left:24px;width:46px;height:5px;background:var(--floor)}
+.room.w2{grid-column:span 2}@media(max-width:560px){.room.w2{grid-column:auto}}
+.plaque{position:absolute;top:8px;left:10px;right:10px;font-size:13px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.plaque small{font-weight:400;color:var(--mut)}
+.desk{appearance:none;font:inherit;color:inherit;background:transparent;border:2px solid transparent;border-radius:10px;padding:4px 4px 8px;cursor:pointer;text-align:center;min-height:44px}
+.desk:hover{background:color-mix(in srgb,var(--card) 60%,transparent)}
+.desk:focus-visible{outline:3px solid var(--lam);outline-offset:2px}
+.desk.sel{border-color:var(--ink);background:var(--card)}
+.desk svg{width:100%;max-width:120px;height:auto;display:block;margin:0 auto}
+.scr{fill:var(--s,var(--ranh))}
+.desk[data-st=lam] .glow{animation:scan 1.6s linear infinite}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(24px)}}
+@media(prefers-reduced-motion:reduce){.desk[data-st=lam] .glow{animation:none}}
+.role{font-size:13px;font-weight:600;line-height:1.25;margin-top:2px}
+.aid{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.chip{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--c,var(--ranh));color:#fff;white-space:nowrap}
+.task{font-size:12px;color:var(--mut);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+aside{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ah{padding:14px 16px;border-bottom:1px solid var(--line)}
+.ah h2{font-size:20px;margin:0;line-height:1.2}
+.ah p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tools button,.tools select{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--floor);color:var(--ink);cursor:pointer}
+.feed{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+@media(max-width:1099px){.feed{max-height:70vh}}
+.feed li{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.feed .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--c,var(--ranh))}
+.feed .top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--mut)}
+.feed .top b{color:var(--ink);font-size:14px}
+.feed .msg{grid-column:2;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.feed code{grid-column:2;font-size:12px;background:var(--floor);border:1px solid var(--line);border-radius:6px;padding:2px 6px;justify-self:start;overflow-wrap:anywhere}
+.feed time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{padding:28px 16px;color:var(--mut);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);padding:0 max(4vw,16px)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+details{margin:0 max(4vw,16px) 40px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+pre{overflow-x:auto;background:var(--floor);padding:12px;border-radius:8px;font-size:13px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Văn phòng Hoàng Nam Phát</h1>
+    <p class="sub">20 nhân sự AI chia theo phòng ban. Bấm vào bàn để xem nhật ký từng người. <span class="live" id="live"><i></i><span id="liveT">Đang kết nối…</span></span></p>
+  </div>
+  <div class="stats">
+    <div class="stat lam"><b id="nLam">0</b><span>Đang làm</span></div>
+    <div class="stat cho"><b id="nCho">0</b><span>Chờ bạn</span></div>
+    <div class="stat xong"><b id="nXong">0</b><span>Xong hôm nay</span></div>
+    <div class="stat loi"><b id="nLoi">0</b><span>Lỗi</span></div>
+  </div>
+</header>
+<div class="run" id="run" hidden></div>
+<div class="legend" style="margin-top:12px">
+  <span style="--c:var(--lam)">Đang làm</span><span style="--c:var(--cho)">Chờ bạn</span><span style="--c:var(--xong)">Xong</span><span style="--c:var(--loi)">Lỗi</span><span style="--c:var(--ranh)">Rảnh</span>
+</div>
+<div class="wrap">
+  <main class="plan" id="plan" aria-label="Sơ đồ văn phòng"></main>
+  <aside aria-label="Nhật ký làm việc">
+    <div class="ah" id="ah"></div>
+    <ul class="feed" id="feed"></ul>
+  </aside>
+</div>
+<details>
+  <summary>Cách văn phòng nhận dữ liệu</summary>
+  <p>Gõ <code>/giao-viec &lt;yêu cầu&gt;</code> trong Claude Code. Agent điều phối ghi một dòng vào bộ sưu tập <code>logs</code> của trang này mỗi khi giao việc, nhận kết quả, gặp lỗi hoặc dừng chờ bạn. Trạng thái mỗi bàn lấy từ dòng mới nhất của người đó.</p>
+<pre>logs/&lt;id&gt; = {
+  "t": 1764835200000,          // thời điểm, mili-giây
+  "agent": "content-write",    // tên agent
+  "kind": "giao | bat-dau | tien-do | xong | loi | cho | ghi-chu",
+  "msg": "Viết blog + Facebook cho brief gia-e50ug",
+  "files": ["content/hoang-nam-phat/…/blog.md"],
+  "run": "2026-12-04-e50ug",   // mã lượt giao việc
+  "runTitle": "Làm bài E50UG đến khi sẵn sàng đăng"
+}</pre>
+</details>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="sc"><rect x="36" y="9" width="48" height="27" rx="2"/></clipPath>
+    <symbol id="deskS" viewBox="0 0 120 86">
+      <rect x="8" y="44" width="104" height="9" rx="2" fill="var(--desk)"/>
+      <rect x="8" y="51" width="104" height="3" fill="#000" opacity=".18"/>
+      <rect x="56" y="36" width="8" height="9" fill="var(--mon)"/>
+      <rect x="46" y="42" width="28" height="3" rx="1" fill="var(--mon)"/>
+      <rect x="33" y="6" width="54" height="33" rx="3" fill="var(--mon)"/>
+      <rect class="scr" x="36" y="9" width="48" height="27" rx="2"/>
+      <rect class="glow" x="36" y="2" width="48" height="5" fill="#fff" opacity=".35" clip-path="url(#sc)"/>
+      <rect x="90" y="34" width="12" height="10" rx="2" fill="#fff" opacity=".8"/>
+      <path d="M30 86c0-17 13-26 30-26s30 9 30 26z" fill="var(--shirt)"/>
+      <circle cx="60" cy="52" r="12" fill="var(--hair)"/>
+    </symbol>
+  </defs>
+</svg>
+<script>
+{
+const ROOMS=[
+ {id:"dp",name:"Phòng điều phối",note:"giao việc",carpet:"#c9d6e3",d:"#1e2a33",a:["dieu-phoi"]},
+ {id:"th",name:"Thương hiệu",note:"nhóm 1",carpet:"#e6d9c3",d:"#2c261c",a:["brand-profile"]},
+ {id:"tt",name:"Thị trường & cạnh tranh",note:"nhóm 2",carpet:"#d6e4d3",d:"#1c2a1e",a:["market-overview","market-competitors","market-vendor-products"],w:1},
+ {id:"kh",name:"Khách hàng",note:"nhóm 3",carpet:"#ecd3d0",d:"#2f1f1d",a:["customer-youtube","customer-personas"]},
+ {id:"kn",name:"Kênh & SEO",note:"nhóm 4",carpet:"#d9d4ea",d:"#231f33",a:["channel-audit","channel-seo"]},
+ {id:"bt",name:"Ban biên tập",note:"chọn chủ đề",carpet:"#f0e4b8",d:"#2f2a14",a:["gap-analysis","trend-scout"]},
+ {id:"vb",name:"Phòng viết bài",note:"bước 1",carpet:"#cfe5e6",d:"#152b2c",a:["content-write","content-write-genz","content-images"],w:1},
+ {id:"kd",name:"Phòng kiểm duyệt",note:"bước 2",carpet:"#e8d3e2",d:"#2c1c28",a:["kiem-ky-thuat","content-review","video-review","video-sync-review"],w:1},
+ {id:"ph",name:"Phát hành & đo lường",note:"bước 3–4",carpet:"#dcdcd2",d:"#24241d",a:["content-publish","content-measure"]}
+];
+const ROLE={"dieu-phoi":"Trưởng phòng điều phối","brand-profile":"Chuyên viên thương hiệu","market-overview":"Phân tích thị trường","market-competitors":"Theo dõi đối thủ","market-vendor-products":"Theo dõi hãng & model","customer-youtube":"Nghe khách YouTube","customer-personas":"Chân dung khách hàng","channel-audit":"Kiểm kênh marketing","channel-seo":"Chuyên viên SEO","gap-analysis":"Biên tập SEO","trend-scout":"Săn trend","content-write":"Người viết","content-write-genz":"Người viết Gen Z","content-images":"Xử lý ảnh blog","content-review":"Biên tập duyệt bài","video-review":"Duyệt video","video-sync-review":"Duyệt khớp nhịp video","kiem-ky-thuat":"Kỹ sư kiểm kỹ thuật","content-publish":"Phát hành","content-measure":"Đo lường"};
+const HAIR=["#2b2118","#4a3222","#1d1d1f","#6b4a2b","#3a2a1e"],SHIRT=["#3d6fa8","#5c8a5a","#9a5d48","#6b5a9a","#3e7f86","#8a6d2f","#a04f6c"];
+const ST={lam:["Đang làm","var(--lam)"],cho:["Chờ bạn","var(--cho)"],xong:["Xong","var(--xong)"],loi:["Lỗi","var(--loi)"],ranh:["Rảnh","var(--ranh)"]};
+const KIND={giao:["Được giao","lam"],"bat-dau":["Bắt đầu","lam"],"tien-do":["Tiến độ","lam"],xong:["Xong","xong"],loi:["Lỗi","loi"],cho:["Chờ bạn","cho"],"ghi-chu":["Ghi chú",null]};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const dark=()=>document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
+let logs=[],sel=null,state={};
+const pad=n=>String(n).padStart(2,"0");
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())};
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return"vừa xong";if(s<3600)return Math.floor(s/60)+" phút trước";if(s<86400)return Math.floor(s/3600)+" giờ trước";const d=new Date(t);return pad(d.getDate())+"/"+pad(d.getMonth()+1)};
+const sameDay=t=>{const a=new Date(t),b=new Date();return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()};
+
+function compute(){
+  state={};
+  for(const l of logs){ // logs newest first
+    const a=l.agent;if(!ROLE[a]||state[a])continue;
+    const st=l.status||(KIND[l.kind]||[])[1];if(!st)continue;
+    state[a]={st,task:l.msg,t:l.t};
+  }
+}
+function renderPlan(){
+  const dk=dark();let i=0;
+  $("plan").innerHTML=ROOMS.map(r=>`<section class="room${r.w?" w2":""}" style="--carpet:${dk?r.d:r.carpet}" aria-label="${esc(r.name)}">
+    <div class="plaque"><span>${esc(r.name)}</span><small>${esc(r.note)}</small></div>
+    ${r.a.map(a=>{const s=state[a]||{st:"ranh"},[lab,col]=ST[s.st]||ST.ranh,k=i++;
+      return `<button class="desk${sel===a?" sel":""}" data-a="${a}" data-st="${s.st}" style="--s:${col};--hair:${HAIR[k%5]};--shirt:${SHIRT[k%7]}" aria-pressed="${sel===a}">
+        <svg viewBox="0 0 120 86" aria-hidden="true"><use href="#deskS"/></svg>
+        <div class="role">${esc(ROLE[a])}</div><div class="aid">${a}</div>
+        <span class="chip" style="--c:${col}">${lab}${s.t?" · "+hm(s.t):""}</span>
+        ${s.task&&s.st!=="ranh"?`<div class="task">${esc(s.task)}</div>`:""}
+      </button>`}).join("")}
+  </section>`).join("");
+}
+function renderStats(){
+  const v=Object.values(state);
+  $("nLam").textContent=v.filter(s=>s.st==="lam").length;
+  $("nCho").textContent=v.filter(s=>s.st==="cho").length;
+  $("nLoi").textContent=v.filter(s=>s.st==="loi").length;
+  $("nXong").textContent=logs.filter(l=>l.kind==="xong"&&sameDay(l.t)).length;
+  const r=logs.find(l=>l.run);
+  if(r){const rl=logs.filter(l=>l.run===r.run),title=(rl.find(l=>l.runTitle)||{}).runTitle||r.run,done=rl.some(l=>l.agent==="dieu-phoi"&&l.kind==="xong");
+    $("run").hidden=false;$("run").textContent=(done?"Lượt gần nhất (đã xong): ":"Đang chạy: ")+title+" · "+rl.length+" bước · cập nhật "+ago(rl[0].t);}
+  else $("run").hidden=true;
+}
+function renderFeed(){
+  const list=sel?logs.filter(l=>l.agent===sel):logs;
+  if(sel){const s=state[sel]||{st:"ranh"},[lab]=ST[s.st];
+    $("ah").innerHTML=`<h2>${esc(ROLE[sel])}</h2><p>${sel} · ${lab}${s.t?" · "+ago(s.t):""}</p><div class="tools"><button id="all">Xem cả văn phòng</button></div>`;}
+  else{const runs=[...new Set(logs.map(l=>l.run).filter(Boolean))];
+    $("ah").innerHTML=`<h2>Nhật ký văn phòng</h2><p>${logs.length} dòng gần nhất, mới nhất ở trên</p>${runs.length>1?`<div class="tools"><select id="runSel" aria-label="Lọc theo lượt"><option value="">Mọi lượt giao việc</option>${runs.map(r=>`<option${r===runF?" selected":""} value="${esc(r)}">${esc(r)}</option>`).join("")}</select></div>`:""}`;}
+  const shown=(!sel&&runF)?list.filter(l=>l.run===runF):list;
+  $("feed").innerHTML=shown.length?shown.map(l=>{const [kl,ks]=KIND[l.kind]||["Ghi chú",null],col=(ST[l.status||ks]||ST.ranh)[1];
+    return `<li><span class="dot" style="--c:${col}"></span><div class="top"><b>${esc(ROLE[l.agent]||l.agent)}</b><span>${esc(kl)}</span><time title="${esc(new Date(l.t).toLocaleString("vi-VN"))}">${hm(l.t)} · ${ago(l.t)}</time></div>
+    ${l.msg?`<div class="msg">${esc(l.msg)}</div>`:""}${(Array.isArray(l.files)?l.files:[]).map(f=>`<code>${esc(f)}</code>`).join("")}</li>`}).join("")
+   :`<li class="empty">${sel?"Người này chưa có nhật ký.":"Chưa có nhật ký. Gõ /giao-viec &lt;yêu cầu&gt; trong Claude Code, agent điều phối sẽ ghi từng bước vào đây."}</li>`;
+}
+let runF="";
+function render(){compute();renderPlan();renderStats();renderFeed();}
+$("plan").addEventListener("click",e=>{const b=e.target.closest(".desk");if(!b)return;sel=sel===b.dataset.a?null:b.dataset.a;render();});
+$("ah").addEventListener("click",e=>{if(e.target.id==="all"){sel=null;render();}});
+$("ah").addEventListener("change",e=>{if(e.target.id==="runSel"){runF=e.target.value;renderFeed();}});
+new MutationObserver(renderPlan).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderPlan);
+setInterval(()=>{renderStats();renderFeed();},60000);
+render();
+
+const live=(cls,txt)=>{$("live").className="live "+cls;$("liveT").textContent=txt;};
+(async()=>{
+  const db=window.claude&&await window.claude.use("db");
+  if(!db){live("off","Không có dữ liệu trực tiếp ở chế độ xem này");return;}
+  const timer=setTimeout(()=>live("off","Chưa kết nối được, dữ liệu có thể cũ"),10000);
+  db.collection("logs").orderBy("t","desc").limit(400).onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(timer);live("on","Trực tiếp");}
+    logs=snap.docs.map(d=>d.data()).filter(x=>x&&typeof x.t==="number"&&typeof x.agent==="string");
+    render();
+  },err=>{clearTimeout(timer);live("off","Mất kết nối dữ liệu ("+err.code+")");});
+})();
+}
+</script>
+</body>
+</html>

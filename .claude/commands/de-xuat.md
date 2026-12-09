@@ -35,8 +35,8 @@ Gắn mỗi đề xuất với 1 trong 5 luồng ở mục "Các luồng chạy"
 | 1 | Brief trend sắp/đã quá `han_dung` | Quá hạn → đổi `status: het-han`, bỏ. Còn hạn ≤ 1 ngày → viết/duyệt/đăng ngay |
 | 2 | Bài `da-duyet` chưa có `publish.md` | `content-publish` chuẩn bị đăng |
 | 3 | Bài đã có `publish.md` nhưng chưa ghi link / chưa `da-dang` | Đăng tay rồi `content-publish` ghi nhận link |
-| 4 | Bài `can-sua` | `content-write` sửa theo `review.md` rồi `content-review` lại |
-| 5 | Bài `nhap` (blog có `pomelli.md` mà chưa có ảnh trong `images/` → nhắc tạo ảnh Pomelli + `content-images` trước) | `content-review` |
+| 4 | Bài `can-sua` | `content-write` sửa theo `kiem-ky-thuat.md` / `review.md` rồi `kiem-ky-thuat` → `content-review` lại |
+| 5 | Bài `nhap` (blog có `pomelli.md` mà chưa có ảnh trong `images/` → nhắc tạo ảnh Pomelli + `content-images` trước) | chưa có `kiem-ky-thuat.md` đạt → `kiem-ky-thuat`; có rồi → `content-review` |
 | 6 | Brief `san-sang` chưa có bài | `content-write` |
 | 7 | Bài `da-dang` ≥ 3 ngày chưa có số liệu, hoặc có CSV web chưa nhập | `content-measure` |
 | 8 | Thiếu research nền (chưa có `10-brand.md`) | **Full research** (4 đợt) |
@@ -70,6 +70,7 @@ Không đề xuất bước mà đầu vào chưa có (vd `gap-analysis` khi kh�
 
 Câu lệnh mẫu dùng đúng cú pháp trong CLAUDE.md, vd:
 - `Dùng content-write viết bài theo brief research/<slug>/briefs/<ten-brief>.md`
+- `Dùng kiem-ky-thuat kiểm content/<slug>/<ten-brief>`
 - `Dùng content-review duyệt content/<slug>/<ten-brief>`
 - `Dùng gap-analysis cho <slug>, tối đa 3 brief`
 - `Chạy full research cho Hoàng Nam Phát (hoangnamphat.vn), slug <slug>, theo quy trình trong CLAUDE.md.`
